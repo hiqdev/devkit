@@ -26,13 +26,15 @@ minimum_release_age_excludes = ["pipx:hiqsol/uwiki"]
 
 [env]
 HK_MISE = "1"                             # git hooks run hk through mise, with the tools above
-# the answers the devkit:* scripts take: the folder uwiki reads pages from, which devkit:files lists[% if releases == 'python' %];
-# the file of __version__ = "X.Y.Z" bump changes, the branch release pushes, the package up installs
-# and the command whose --version it checks[% endif %]
+# the answers the devkit:* scripts take: the folder uwiki reads pages from, which devkit:files lists[% if releases != 'none' %];
+# the file whose version bump changes, the branch release pushes[% if releases == 'python' %], the package up installs
+# and the command whose --version it checks[% endif %][% endif %]
 DEVKIT_VAULT = "[[ vault ]]"
-[%- if releases == 'python' %]
+[%- if releases != 'none' %]
 DEVKIT_VERSION_FILE = "[[ version_file ]]"
 DEVKIT_BRANCH = "[[ branch ]]"
+[%- endif %]
+[%- if releases == 'python' %]
 DEVKIT_PACKAGE = "[[ package ]]"
 DEVKIT_COMMAND = "[[ command ]]"
 [%- endif %]
@@ -51,7 +53,7 @@ description = "every check: lint and the project's tests, as CI runs them"
 depends = ["lint", "test"]
 
 [tasks.test]
-[%- if python or releases == 'python' %]
+[%- if python or releases != 'none' %]
 description = "the project's tests: mise.toml defines them, this one fails until it does"
 run = "echo 'No tests: define the test task in mise.toml' >&2; exit 1"
 [%- else %]
@@ -91,7 +93,7 @@ depends = ["venv"]
 [%- endif %]
 description = "install the git pre-commit hook: checks staged files, rewrites nothing"
 run = "hk install --mise"
-[%- if releases == 'python' %]
+[%- if releases != 'none' %]
 
 # releases of [[ version_file ]]: devkit:bump runs check first
 [tasks.patch]
@@ -107,6 +109,8 @@ run = "mise run -q devkit:bump major"
 [tasks.release]
 description = "push [[ branch ]] and the tag at once, CI publishes the release"
 run = "mise run -q devkit:release"
+[%- endif %]
+[%- if releases == 'python' %]
 
 [tasks.up]
 description = "install the tagged version with mise, it becomes latest locally"

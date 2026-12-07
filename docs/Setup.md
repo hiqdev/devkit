@@ -58,11 +58,11 @@ copier records the answers in `.copier-answers.yml`; `devkit update -d KEY=VALUE
 | `ci` | `github` | `github` writes a workflow, `gitlab` hidden jobs `.gitlab-ci.yml` extends, or `none` |
 | `wrap` | `false` | lint checks paragraphs and list items are wrapped: `uwiki wrap --check` |
 | `python` | `false` | lint runs `ruff check` and `ruff format --check`, rules in `.config/devkit/ruff.toml`, which `pyproject.toml` extends |
-| `releases` | `none` | `python`: the release commands, see [Releases](Releases.md) |
-| `version_file` | `src/NAME/__init__.py` | with `releases = python`: holds `__version__ = "X.Y.Z"` |
+| `releases` | `none` | `python` or `shell`: the release commands, see [Releases](Releases.md) |
+| `version_file` | `src/NAME/__init__.py`, `VERSION` | with releases: holds `__version__ = "X.Y.Z"`, `version = "X.Y.Z"` or `X.Y.Z` |
 | `package` | `pipx:hiqsol/NAME` | with `releases = python`: the mise package `mise run up` installs |
 | `command` | `NAME` | with `releases = python`: the command whose `--version` `mise run up` checks |
-| `branch` | `master` | with `releases = python`: the branch `mise run release` pushes with the tag |
+| `branch` | `master` | with releases: the branch `mise run release` pushes with the tag |
 
 `NAME` is the project folder's name.
 

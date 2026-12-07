@@ -7,7 +7,7 @@ passes locally passes there.
 
 `ci = github`: `.github/workflows/check.yml` runs `mise run check` on a push to master or main and on each pull
 request, with [mise-action](https://github.com/jdx/mise-action) installing the tools. It is devkit's, so it needs
-nothing from the project. With `releases = python` there is `release.yml` too, see [Releases](Releases.md).
+nothing from the project. With releases there is `release.yml` too, see [Releases](Releases.md).
 
 ## GitLab
 

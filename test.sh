@@ -5,6 +5,7 @@
 #   wiki      the defaults, GitHub CI
 #   gitlab    GitLab CI and wrap; a gitignored private page lint must see: it fails until the page is fixed
 #   package   a released Python package with ruff
+#   shell     a released package of another kind: its VERSION file, no up
 # Lint and the devkit:* tasks run with no devkit command on PATH: a project needs none. devkit doctor is
 # this checkout's. Needs mise and uv.
 set -eu
@@ -102,10 +103,26 @@ mkdir -p "$tmp/package/src/pkg"
 printf '__version__ = "0.1.0"\n' > "$tmp/package/src/pkg/__init__.py"
 git -C "$tmp/package" add -A
 [ "$(at package mise run -q devkit:version)" = 0.1.0 ] && [ -e "$tmp/package/.github/workflows/release.yml" ]
-[ ! -e "$tmp/wiki/.config/mise/tasks/devkit/bump.sh" ]   # release scripts only where releases is python
+[ ! -e "$tmp/wiki/.config/mise/tasks/devkit/bump.sh" ]   # release scripts only where there are releases
 check package
 # a package's check fails until mise.toml defines its tests
 if at package sh -c 'mise run -q check >check.log 2>&1'; then echo 'check passed a package with no tests' >&2; exit 1; fi
 printf '\n[tasks.test]\nrun = "true"\n' >> "$tmp/package/mise.toml"
 at package sh -c 'mise run -q check >check.log 2>&1' || { cat "$tmp/package/check.log" >&2; exit 1; }
+
+render shell -d releases=shell
+printf '0.1.0\n' > "$tmp/shell/VERSION"
+git -C "$tmp/shell" add -A
+[ "$(at shell mise run -q devkit:version)" = 0.1.0 ] && [ -e "$tmp/shell/.github/workflows/release.yml" ]
+grep -q '^\[tasks.patch\]' "$tmp/shell/.config/mise/conf.d/devkit.toml"
+grep -q '^DEVKIT_VERSION_FILE = "VERSION"' "$tmp/shell/.config/mise/conf.d/devkit.toml"
+# up installs a Python package with mise: no up, no clean, no package to name
+[ ! -e "$tmp/shell/.config/mise/tasks/devkit/up.sh" ]
+if grep -qE '^\[tasks\.(up|clean)\]|DEVKIT_PACKAGE' "$tmp/shell/.config/mise/conf.d/devkit.toml"; then
+    echo 'shell got the Python release tasks' >&2
+    exit 1
+fi
+check shell
+# a release's check fails until mise.toml defines its tests, as a package's
+if at shell sh -c 'mise run -q check >check.log 2>&1'; then echo 'check passed a release with no tests' >&2; exit 1; fi
 echo ok

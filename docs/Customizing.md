@@ -5,7 +5,7 @@ A project changes devkit through its own files, never devkit's: `devkit update` 
 ## Its tests
 
 `mise run check` is `lint` and `test`. `test` is the project's: `mise.toml` defines it, and overrides devkit's,
-which warns there are no tests, or fails with `python` or `releases = python`:
+which warns there are no tests, or fails with `python` or releases:
 
 ```toml
 [tasks.test]

@@ -15,7 +15,10 @@ v=$(echo "$v" | awk -F. -v part="$part" '{
     else if (part == "minor") print $1 "." $2+1 ".0"
     else print $1 "." $2 "." $3+1 }')
 mise run check
-sed "s/^__version__ = \".*\"$/__version__ = \"$v\"/" "$f" > "$f.new" && mv "$f.new" "$f"
+# the line version.sh reads, the first one, and no other: a dependency's version stays
+awk -v v="$v" '!done && /^((__version__|version) = "[0-9]+\.[0-9]+\.[0-9]+"|[0-9]+\.[0-9]+\.[0-9]+)$/ {
+    sub(/[0-9]+\.[0-9]+\.[0-9]+/, v); done = 1 } { print }' "$f" > "$f.new"
+cat "$f.new" > "$f" && rm "$f.new"
 git commit -q -m "v$v" "$f"
 git tag "v$v"
 echo "tagged v$v, mise run release to publish"

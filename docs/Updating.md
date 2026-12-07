@@ -23,6 +23,16 @@ latest template. The project pins no devkit, so nothing in it holds an older one
 copier never writes the project's files on update: a change devkit's release notes ask for there is made by
 hand, as the 0.3.0 notes below tell.
 
+## 0.4.0
+
+- **`releases = shell`:** releases of a project that is no Python package, scripts or a plugin:
+  `patch`, `minor`, `major`, `release` and `release.yml`, no `up`. The version is in `version_file`,
+  `VERSION` by default, or a manifest's `version = "X.Y.Z"` line: `devkit update -d releases=shell -d
+  version_file=plugin.toml`. Its `check` fails until `mise.toml` defines the tests, as a Python package's.
+- **Any version file:** `devkit:version` and `devkit:bump` take the first line that is `X.Y.Z`,
+  `version = "X.Y.Z"` or `__version__ = "X.Y.Z"`; bump keeps the file's mode. A Python package's stays as
+  it was.
+
 ## 0.3.4
 
 - **GitLab jobs on a fresh clone:** the jobs make `.git/info` before they write `.cache/` there; a runner

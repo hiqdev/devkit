@@ -26,7 +26,8 @@ devkit's tasks, in `devkit.toml`. A task of the same name in `mise.toml` overrid
 | `links` | external links alive with lychee: other people's servers, on demand |
 | `secrets` | gitleaks over the whole git history: a leak stays there after its fix |
 | `hooks` | installs the git pre-commit hook: lint over the staged files, rewriting nothing |
-| `patch`, `minor`, `major`, `release`, `up`, `clean` | with `releases = python`, see [Releases](Releases.md) |
+| `patch`, `minor`, `major`, `release` | with `releases = python` or `shell`, see [Releases](Releases.md) |
+| `up`, `clean` | with `releases = python` |
 
 Arguments after `--` reach hk: `mise run lint -- --junit-xml hk.xml`, `mise run lint -- --step typos`.
 
@@ -39,7 +40,7 @@ them. They seldom need running by hand:
 |---|---|
 | `devkit:files` | prints the files lint takes, NUL-separated: what git sees, and the pages uwiki reads, gitignored ones too; `mise run -q devkit:files \| xargs -0 ls` shows them |
 | `devkit:leaks [GITLEAKS OPTIONS]` | `gitleaks dir` over the working tree, allowing what git ignores, with the rules of `.gitleaks.toml` when there is one |
-| `devkit:version`, `devkit:bump PART`, `devkit:release`, `devkit:up` | with `releases = python`: what the release tasks run |
+| `devkit:version`, `devkit:bump PART`, `devkit:release`, `devkit:up` | with releases: what the release tasks run, `devkit:up` with python only |
 
 They take the answers they need from `devkit.toml` `[env]`: `DEVKIT_VAULT`, and with releases
 `DEVKIT_VERSION_FILE`, `DEVKIT_BRANCH`, `DEVKIT_PACKAGE`, `DEVKIT_COMMAND`.

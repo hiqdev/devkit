@@ -22,7 +22,7 @@ minimum_release_age_excludes = ["pipx:hiqsol/uwiki"]
 [env]
 HK_MISE = "1"                             # git hooks run hk through mise, with the tools above
 # the answers the devkit:* scripts take: the folder uwiki reads pages from, which devkit:files lists;
-# the file of __version__ = "X.Y.Z" bump changes, the branch release pushes, the package up installs
+# the file whose version bump changes, the branch release pushes, the package up installs
 # and the command whose --version it checks
 DEVKIT_VAULT = "."
 DEVKIT_VERSION_FILE = "src/devkit/__init__.py"

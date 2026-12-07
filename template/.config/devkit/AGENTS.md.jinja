@@ -10,9 +10,9 @@ command but setting up and updating.
   `mise run fix` fixes what markdownlint and the hygiene steps can; typos and Vale findings take a person.
 - `mise tasks` lists the tasks; `mise tasks --hidden` also the `devkit:*` helpers they run.
 - `mise run links` checks external links, `mise run secrets` the git history: on demand, not gates.
-[%- if releases == 'python' %]
+[%- if releases != 'none' %]
 - Releases: `mise run patch` (or `minor`, `major`) checks, bumps `[[ version_file ]]`, commits and tags;
-  `mise run release` pushes [[ branch ]] and the tag, CI publishes; `mise run up` installs it locally.
+  `mise run release` pushes [[ branch ]] and the tag, CI publishes[% if releases == 'python' %]; `mise run up` installs it locally[% endif %].
 [%- endif %]
 
 Files that say "Managed by devkit" are devkit's: `.config/devkit/`, `.config/mise/conf.d/devkit.toml`,

@@ -9,7 +9,8 @@ from pathlib import Path
 
 from repo import TASKS, Repo, script
 
-RELEASE = {n: TASKS / f"[% if releases == 'python' %]{n}.sh[% endif %]" for n in ("version", "bump", "release", "up")}
+RELEASE = {n: TASKS / f"[% if releases != 'none' %]{n}.sh[% endif %]" for n in ("version", "bump", "release")}
+RELEASE["up"] = TASKS / "[% if releases == 'python' %]up.sh[% endif %]"
 
 
 def load(name: str):
@@ -122,6 +123,39 @@ class Releases(Repo):
         r = self.task("release")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("tags another commit", r.stderr)
+
+    def test_shell_version_files(self):
+        # a TOML manifest: the first version line, a dependency's below it stays
+        self.write("plugin.toml", 'id = "x"\nversion = "0.1.0"\n\n[dep]\nversion = "2.0.0"\n')
+        self.write("VERSION", "1.2.3\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "files")
+        self.env["DEVKIT_VERSION_FILE"] = "plugin.toml"
+        self.assertEqual(self.task("version").stdout, "0.1.0\n")
+        r = self.task("bump", "minor")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(Path("plugin.toml").read_text(), 'id = "x"\nversion = "0.2.0"\n\n[dep]\nversion = "2.0.0"\n')
+        self.assertEqual(self.tags(), ["v0.2.0"])
+        self.env["DEVKIT_VERSION_FILE"] = "VERSION"
+        self.assertEqual(self.task("bump", "patch").returncode, 0)
+        self.assertEqual(Path("VERSION").read_text(), "1.2.4\n")
+        self.assertEqual(self.tags(), ["v1.2.4"])
+
+    def test_bump_keeps_the_files_mode(self):
+        self.write("VERSION", "0.1.0\n")
+        os.chmod("VERSION", 0o600)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "files")
+        self.env["DEVKIT_VERSION_FILE"] = "VERSION"
+        self.assertEqual(self.task("bump", "patch").returncode, 0)
+        self.assertEqual(os.stat("VERSION").st_mode & 0o777, 0o600)
+
+    def test_no_version_line(self):
+        self.write("VERSION", "v1.0\n")
+        self.env["DEVKIT_VERSION_FILE"] = "VERSION"
+        r = self.task("version")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("no version line in VERSION", r.stderr)
 
     def test_needs_its_env(self):
         del self.env["DEVKIT_VERSION_FILE"]

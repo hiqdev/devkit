@@ -53,14 +53,14 @@ python:
 releases:
   type: str
   default: none
-  choices: [none, python]
-  help: "python: patch, minor, major tag the version of a Python package; release pushes it; up installs it"
+  choices: [none, python, shell]
+  help: "python: a Python package, shell: any other; patch, minor, major tag the version; release pushes it; up installs a Python one"
 
 version_file:
   type: str
-  default: src/[[ _folder_name ]]/__init__.py
-  when: "[[ releases == 'python' ]]"
-  help: File holding __version__ = "X.Y.Z"
+  default: "[% if releases == 'python' %]src/[[ _folder_name ]]/__init__.py[% else %]VERSION[% endif %]"
+  when: "[[ releases != 'none' ]]"
+  help: File whose first version line is X.Y.Z alone, version = "X.Y.Z" or __version__ = "X.Y.Z"
 
 package:
   type: str
@@ -77,5 +77,5 @@ command:
 branch:
   type: str
   default: master
-  when: "[[ releases == 'python' ]]"
+  when: "[[ releases != 'none' ]]"
   help: Branch release pushes with the tag

@@ -76,6 +76,7 @@ devkit's tasks, `mise.toml`:
     once fixed; a key in an ignored `.env` must pass `devkit:leaks`, the same key in a file git sees must
     fail it.
   - **package:** `releases = python` with ruff; `devkit:version` reads the version file
+  - **shell:** `releases = shell`, the version in `VERSION`; the release tasks, no `up`
 
 Lint runs with no `devkit` on PATH, and no rendered file may run the command: a project needs none.
 
